@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600;700&family=Pinyon+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <canvas id="snow" aria-hidden="true"></canvas>
@@ -32,7 +32,7 @@
         <p class="hero-date"><time datetime="2027-01-22">Friday, 22 January 2027</time></p>
         <p class="cover-place">Pheras at 8:00 PM · Dehradun, Uttarakhand</p>
         <div class="cover-actions">
-          <a class="cover-button" href="#invitation">Open invitation</a>
+          <a class="cover-button" href="#invitation">View invitation</a>
           <a class="cover-pdf" href="aarav-kavya-wedding-invitation.pdf" download>Download PDF</a>
         </div>
       </div>
@@ -47,37 +47,40 @@
 
   <main>
     <section class="invitation-section" id="invitation" aria-labelledby="invitationTitle">
-      <div class="arch-card reveal">
-        <p class="devanagari">॥ ॐ नमः शिवाय ॥</p>
-        <img class="emblem" src="svg/emblem.svg" alt="Trishul emblem">
-        <p class="devanagari second">॥ हर हर महादेव ॥</p>
-        <h2 id="invitationTitle"><span>Aarav</span><small>and</small><span>Kavya</span></h2>
+      <div class="arch-card">
+        <div class="arch-frame" aria-hidden="true"></div>
+        <div class="arch-interior">
+          <p class="devanagari" lang="sa">॥ ॐ नमः शिवाय ॥</p>
+          <img class="emblem" src="svg/emblem.svg" alt="">
+          <p class="devanagari second" lang="sa">॥ हर हर महादेव ॥</p>
+          <h2 id="invitationTitle">Aarav <span>&amp;</span> Kavya</h2>
 
-        <div class="pull-scroll" id="pullScroll">
-          <button class="scroll-roller" id="scrollRoller" type="button" aria-expanded="false" aria-controls="scrollPaper">
-            <span class="roller-caps" aria-hidden="true"></span>
-            <span class="tassel" aria-hidden="true"><i></i></span>
-            <span class="pull-label">Pull to reveal</span>
-          </button>
-          <div class="scroll-paper" id="scrollPaper" inert>
-            <div class="paper-inner">
-              <p class="paper-kicker">Save the date</p>
-              <p class="invitation-line">With the blessings of Baba Kedar and our elders, we invite you to the wedding of our beloved son</p>
-              <h3>Aarav <small>son of</small></h3>
-              <p>Shri. Vikram Singh Rawat &amp; Smt. Sunita Rawat</p>
-              <span class="paper-and">and</span>
-              <h3>Kavya <small>daughter of</small></h3>
-              <p>Shri. Mahesh Chandra Negi &amp; Smt. Radha Negi</p>
-              <hr>
-              <p class="paper-date">Friday, 22 January 2027</p>
-              <p>Pheras at 8:00 PM</p>
-              <p>Dehradun, Uttarakhand<br><small>Venue address to be confirmed</small></p>
-              <p class="mini-countdown" id="miniCountdown">Counting the moments…</p>
-              <button class="primary-button add-calendar" type="button" data-title="Aarav & Kavya Wedding" data-start="20270122T143000Z" data-end="20270122T183000Z">Add to calendar</button>
+          <div class="pull-scroll" id="pullScroll">
+            <div class="scroll-rod" aria-hidden="true"></div>
+            <div class="scroll-paper" id="scrollPaper">
+              <div class="paper-inner">
+                <p class="paper-kicker">Wedding Invitation</p>
+                <p class="invitation-line">With the blessings of Baba Kedar and our elders, we invite you to celebrate with the Rawat and Negi families.</p>
+                <div class="paper-families">
+                  <div><h3>Aarav</h3><p><em>Son of</em> Shri. Vikram Singh Rawat &amp; Smt. Sunita Rawat</p></div>
+                  <div><h3>Kavya</h3><p><em>Daughter of</em> Shri. Mahesh Chandra Negi &amp; Smt. Radha Negi</p></div>
+                </div>
+                <hr>
+                <p class="paper-date"><time datetime="2027-01-22">Friday, 22 January 2027</time></p>
+                <p class="paper-time">Pheras at 8:00 PM</p>
+                <p class="paper-place">Dehradun, Uttarakhand<br><small>Venue address to be confirmed</small></p>
+                <p class="mini-countdown" id="miniCountdown">Counting the moments…</p>
+                <button class="primary-button add-calendar" type="button" data-title="Aarav & Kavya Wedding" data-start="20270122T143000Z" data-end="20270122T183000Z">Add to calendar</button>
+              </div>
             </div>
+            <button class="scroll-roller" id="scrollRoller" type="button" aria-expanded="false" aria-controls="scrollPaper">
+              <span class="roller-caps" aria-hidden="true"></span>
+              <span class="tassel" aria-hidden="true"><i></i></span>
+              <span class="pull-label">Pull down or tap to open</span>
+            </button>
           </div>
+          <a class="following" href="#celebrations">Explore the wedding celebrations</a>
         </div>
-        <a class="following" href="#celebrations">Explore the wedding celebrations</a>
       </div>
     </section>
 
@@ -191,6 +194,6 @@
   </main>
 
   <footer><p>Map data © OpenStreetMap contributors. Fonts: SIL Open Font License.</p><p>Created with <span aria-label="love">♥</span> by <a href="https://www.instagram.com/askaboutai" target="_blank" rel="noopener noreferrer">Ask About AI</a></p></footer>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=3" defer></script>
 </body>
 </html>

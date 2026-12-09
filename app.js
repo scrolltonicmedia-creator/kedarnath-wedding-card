@@ -3,35 +3,96 @@ const qs=(s,r=document)=>r.querySelector(s);const qsa=(s,r=document)=>[...r.quer
 const roller = qs('#scrollRoller');
 const pull = qs('#pullScroll');
 const paper = qs('#scrollPaper');
-let pullStart;
-let pulled = false;
+const paperContent = qs('.paper-inner', paper);
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+let pullGesture;
+let invitationOpen = false;
 
-function setScroll(open) {
-  pull.classList.toggle('open', open);
-  paper.inert = !open;
-  roller.setAttribute('aria-expanded', String(open));
-  qs('.pull-label', roller).textContent = open ? 'Roll up invitation' : 'Pull or tap to open';
+function setPaperHeight(height) {
+  paper.style.height = `${height}px`;
 }
 
-qs('.cover-button').addEventListener('click', () => setScroll(true));
-roller.addEventListener('click', () => {
-  if (!pulled) setScroll(!pull.classList.contains('open'));
-  pulled = false;
+function setInvitation(open) {
+  const opened = open && !invitationOpen;
+  invitationOpen = open;
+  pull.classList.remove('is-pulling');
+  setPaperHeight(open ? paperContent.getBoundingClientRect().height : 0);
+  paper.inert = !open;
+  roller.setAttribute('aria-expanded', String(open));
+  qs('.pull-label', roller).textContent = open ? 'Roll up invitation' : 'Pull down or tap to open';
+  if (opened && !motionPreference.matches) celebrateUnroll();
+}
+
+function celebrateUnroll() {
+  for (let i = 0; i < 12; i += 1) {
+    const petal = document.createElement('span');
+    petal.className = 'scroll-petal';
+    petal.setAttribute('aria-hidden', 'true');
+    if (i % 3 === 0) petal.classList.add('snow-crystal');
+    pull.append(petal);
+    const angle = i * Math.PI / 6;
+    const radius = 52 + (i % 4) * 15;
+    petal.animate([
+      { transform: 'translate(0, 0) scale(.4)', opacity: 0 },
+      { opacity: .95, offset: .25 },
+      { transform: `translate(${Math.cos(angle) * radius}px, ${Math.sin(angle) * radius - 20}px) rotate(140deg)`, opacity: 0 },
+    ], { duration: 780, easing: 'cubic-bezier(.18,.63,.39,1)' }).onfinish = () => petal.remove();
+  }
+}
+
+paper.inert = true;
+pull.dataset.ready = '';
+new ResizeObserver(() => {
+  if (invitationOpen && !pullGesture) setPaperHeight(paperContent.getBoundingClientRect().height);
+}).observe(paperContent);
+
+roller.addEventListener('click', event => {
+  // Pointer taps settle on pointerup. Keyboard and assistive activation use click.
+  if (event.detail === 0) setInvitation(!invitationOpen);
 });
 roller.addEventListener('pointerdown', event => {
   if (!event.isPrimary || event.button !== 0) return;
-  pulled = false;
-  pullStart = event.clientY;
+  pullGesture = {
+    pointerId: event.pointerId,
+    startY: event.clientY,
+    startTime: event.timeStamp,
+    startHeight: paper.getBoundingClientRect().height,
+    maxHeight: paperContent.getBoundingClientRect().height,
+    moved: false,
+  };
   roller.setPointerCapture(event.pointerId);
 });
-roller.addEventListener('pointerup', event => {
-  if (pullStart === undefined) return;
-  const distance = event.clientY - pullStart;
-  pullStart = undefined;
-  pulled = Math.abs(distance) > 24;
-  if (pulled) setScroll(distance > 0);
+roller.addEventListener('pointermove', event => {
+  if (pullGesture?.pointerId !== event.pointerId) return;
+  const distance = event.clientY - pullGesture.startY;
+  if (!pullGesture.moved && Math.abs(distance) < 6) return;
+  pullGesture.moved = true;
+  if (motionPreference.matches) return;
+  pull.classList.add('is-pulling');
+  const height = pullGesture.startHeight + distance;
+  setPaperHeight(Math.min(pullGesture.maxHeight, Math.max(0, height)));
 });
-roller.addEventListener('pointercancel', () => { pullStart = undefined; });
+roller.addEventListener('pointerup', event => {
+  if (pullGesture?.pointerId !== event.pointerId) return;
+  const { startY, startTime, moved } = pullGesture;
+  pullGesture = undefined;
+  const distance = event.clientY - startY;
+  const travel = Math.abs(distance);
+  if (!moved && travel < 6) {
+    setInvitation(!invitationOpen);
+  } else if (travel >= 24 || (travel >= 10 && event.timeStamp - startTime < 120)) {
+    setInvitation(distance > 0);
+  } else {
+    setInvitation(invitationOpen);
+  }
+});
+function cancelPull(event) {
+  if (pullGesture?.pointerId !== event.pointerId) return;
+  pullGesture = undefined;
+  setInvitation(invitationOpen);
+}
+roller.addEventListener('pointercancel', cancelPull);
+roller.addEventListener('lostpointercapture', cancelPull);
 
 function calendarUrl(title,start,end){const params=new URLSearchParams({action:'TEMPLATE',text:title,dates:`${start}/${end}`,details:'Celebrate with Aarav and Kavya in Dehradun, Uttarakhand. Venue address to be confirmed.',location:'Dehradun, Uttarakhand'});return `https://calendar.google.com/calendar/render?${params}`}
 qsa('.add-calendar').forEach(b=>b.addEventListener('click',()=>window.open(calendarUrl(b.dataset.title,b.dataset.start,b.dataset.end),'_blank','noopener')));
@@ -43,7 +104,6 @@ const cards = qsa('.event-card', carousel);
 const dots = qs('.carousel-dots', carousel);
 const previous = qs('.prev', carousel);
 const next = qs('.next', carousel);
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let current = 0;
 let drag;
 let updateFrame;
@@ -56,7 +116,7 @@ function cardDistance(card) {
 
 function go(index) {
   const card = cards[Math.max(0, Math.min(index, cards.length - 1))];
-  viewport.scrollBy({ left: cardDistance(card), behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  viewport.scrollBy({ left: cardDistance(card), behavior: motionPreference.matches ? 'instant' : 'smooth' });
 }
 
 const dotButtons = cards.map((card, index) => {
@@ -118,9 +178,33 @@ viewport.addEventListener('lostpointercapture', stopDrag);
 addEventListener('resize', updateCarousel);
 updateCarousel();
 
-const message=qs('#storyMessage');const words=message.textContent.trim().split(/\s+/);message.innerHTML=words.map(w=>`<span class="word">${w}</span>`).join(' ');
-function fillMessage(){const r=message.getBoundingClientRect();const progress=Math.max(0,Math.min(1,(innerHeight*.85-r.top)/(innerHeight*.75+r.height)));const count=Math.floor(progress*words.length);qsa('.word',message).forEach((w,i)=>w.classList.toggle('filled',i<count))}
-addEventListener('scroll',fillMessage,{passive:true});fillMessage();
+const message = qs('#storyMessage');
+const messageWords = message.textContent.trim().split(/\s+/).map(word => {
+  const span = document.createElement('span');
+  span.className = 'word';
+  span.textContent = word;
+  return span;
+});
+message.replaceChildren(...messageWords.flatMap(word => [word, ' ']));
+let messageFrame;
+let highlightedWords = 0;
+function fillMessage() {
+  messageFrame = undefined;
+  const bounds = message.getBoundingClientRect();
+  const progress = Math.max(0, Math.min(1, (innerHeight * .9 - bounds.top) / (innerHeight * .58 + bounds.height)));
+  const count = motionPreference.matches ? messageWords.length : Math.floor(progress * messageWords.length);
+  for (let i = Math.min(count, highlightedWords); i < Math.max(count, highlightedWords); i += 1) {
+    messageWords[i].classList.toggle('filled', i < count);
+  }
+  highlightedWords = count;
+}
+function scheduleMessage() {
+  messageFrame ??= requestAnimationFrame(fillMessage);
+}
+addEventListener('scroll', scheduleMessage, { passive: true });
+addEventListener('resize', scheduleMessage);
+motionPreference.addEventListener('change', scheduleMessage);
+fillMessage();
 
 const target=new Date('2027-01-22T20:00:00+05:30');function updateCountdown(){const diff=Math.max(0,target-Date.now());const days=Math.floor(diff/86400000);const hours=Math.floor(diff/3600000)%24;const mins=Math.floor(diff/60000)%60;const vals=[days,hours,mins].map(v=>String(v).padStart(2,'0'));qsa('#countdown strong').forEach((el,i)=>el.textContent=vals[i]);qs('#miniCountdown').textContent=`${days} days · ${hours} hrs · ${mins} min`};updateCountdown();setInterval(updateCountdown,30000);
 
@@ -152,6 +236,67 @@ form.addEventListener('submit', event => {
 
 const music=qs('#music');const musicControl=qs('#musicControl');musicControl.addEventListener('click',async()=>{if(music.paused){try{await music.play();musicControl.setAttribute('aria-pressed','true');musicControl.setAttribute('aria-label','Pause wedding music')}catch{}}else{music.pause();musicControl.setAttribute('aria-pressed','false');musicControl.setAttribute('aria-label','Play wedding music')}});
 
-const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});qsa('.reveal').forEach(el=>observer.observe(el));
+const observer = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    if (!motionPreference.matches) entry.target.classList.add('visible');
+    observer.unobserve(entry.target);
+  }
+}, { threshold: .1 });
+qsa('.reveal').forEach(element => observer.observe(element));
 
-const canvas=qs('#snow');const ctx=canvas.getContext('2d');let flakes=[];function sizeSnow(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);flakes=Array.from({length:Math.min(180,Math.floor(innerWidth*innerHeight/6500))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.1+.6,v:Math.random()*.65+.25,drift:Math.random()*.5-.25}))}function snow(){ctx.clearRect(0,0,innerWidth,innerHeight);ctx.fillStyle='rgba(255,255,255,.78)';flakes.forEach(f=>{f.y+=f.v;f.x+=f.drift;if(f.y>innerHeight+5){f.y=-5;f.x=Math.random()*innerWidth}if(f.x>innerWidth+5)f.x=-5;if(f.x<-5)f.x=innerWidth+5;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill()});requestAnimationFrame(snow)}if(!matchMedia('(prefers-reduced-motion: reduce)').matches){sizeSnow();addEventListener('resize',sizeSnow);snow()}
+const canvas = qs('#snow');
+const ctx = canvas.getContext('2d');
+let flakes = [];
+let snowFrame;
+let previousFrame;
+
+function sizeSnow() {
+  const density = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(innerWidth * density);
+  canvas.height = Math.round(innerHeight * density);
+  ctx.setTransform(density, 0, 0, density, 0, 0);
+  flakes = Array.from({ length: Math.min(140, Math.floor(innerWidth * innerHeight / 8500)) }, () => ({
+    x: Math.random() * innerWidth,
+    y: Math.random() * innerHeight,
+    radius: Math.random() * 1.6 + .45,
+    speed: Math.random() * 34 + 10,
+    drift: Math.random() * 18 - 9,
+  }));
+}
+
+function snow(time) {
+  const seconds = previousFrame === undefined ? 0 : Math.min((time - previousFrame) / 1000, .05);
+  previousFrame = time;
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  ctx.fillStyle = 'rgba(255,255,255,.68)';
+  ctx.beginPath();
+  for (const flake of flakes) {
+    flake.y += flake.speed * seconds;
+    flake.x += flake.drift * seconds;
+    if (flake.y > innerHeight + 4) {
+      flake.y = -4;
+      flake.x = Math.random() * innerWidth;
+    }
+    if (flake.x > innerWidth + 4) flake.x = -4;
+    if (flake.x < -4) flake.x = innerWidth + 4;
+    ctx.moveTo(flake.x + flake.radius, flake.y);
+    ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+  }
+  ctx.fill();
+  snowFrame = requestAnimationFrame(snow);
+}
+
+function syncSnow() {
+  cancelAnimationFrame(snowFrame);
+  previousFrame = undefined;
+  if (document.hidden || motionPreference.matches) return;
+  sizeSnow();
+  snowFrame = requestAnimationFrame(snow);
+}
+if (ctx) {
+  addEventListener('resize', syncSnow);
+  document.addEventListener('visibilitychange', syncSnow);
+  motionPreference.addEventListener('change', syncSnow);
+  syncSnow();
+}
