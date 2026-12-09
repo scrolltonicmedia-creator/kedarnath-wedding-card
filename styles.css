@@ -264,6 +264,8 @@ main{position:relative;z-index:2}
 .paper-time, .paper-place { margin-bottom: .4rem; }
 .mini-countdown { margin: .7rem 0 .8rem; font: 500 .74rem/1.3 var(--sans); color: #805324; }
 .paper-inner .add-calendar { padding: .55rem .75rem; min-height: 42px; font: 600 .82rem/1.2 var(--sans); }
+.paper-inner .text-button { display: inline-block; font: 600 .82rem/1.2 var(--sans); }
+.venue-hashtag-icon { width: 40px; margin-bottom: .65rem; }
 .primary-button{border:0;border-radius:999px;background:var(--night);color:#f3cd83;padding:.9rem 1.25rem;min-height:48px;font-weight:600;cursor:pointer}
 .primary-button:disabled{opacity:.45;cursor:not-allowed}
 .following{display:inline-block;margin:.8rem 0 0;color:#794b22;font-size:.9rem;font-weight:600;text-underline-offset:.22em}
@@ -322,7 +324,7 @@ main{position:relative;z-index:2}
 .carousel-dots button::before{content:"";display:block;width:8px;height:8px;margin:auto;border-radius:50%;background:#94a5b8}
 .carousel-dots button.active::before{background:var(--copper);transform:scale(1.4)}
 .divider{width:min(320px,70vw);margin:3rem auto}
-.message-section{padding:7rem 1rem;background:linear-gradient(#edf7fb,#dcecf3)}
+.message-section{padding:7rem 1rem;background:linear-gradient(#edf7fb,#dcecf3);overflow:clip}
 .message-card{position:relative;width:min(860px,92vw);margin:3rem auto 0;padding:clamp(3rem,8vw,6rem);background:rgba(255,255,255,.74);border:1px solid rgba(201,149,73,.4);box-shadow:0 22px 55px rgba(33,53,77,.1);text-align:center;border-radius:34px}
 .message-card>img{position:absolute;width:130px;right:-36px;top:-44px;opacity:.22}
 .message-card p{font-family:var(--serif);font-size:clamp(1.45rem,3.2vw,2.2rem);line-height:1.5;margin:0}
@@ -411,7 +413,7 @@ footer a:hover,footer a:focus{text-decoration:underline}
 @media (max-width:760px){
 .cover { grid-template-columns: 1fr; max-width: 520px; }
 .hero-copy { padding-block: 2.3rem 2rem; }
-.hero h1 { font-size: clamp(2.95rem, 10vw, 4.9rem); }
+.hero h1 { font-size: clamp(2rem, 9vw, 4.9rem); }
 .cover-art { min-height: 0; aspect-ratio: 1.38; }
 .cover-temple { width: 80%; inset: 12% 10% auto; }
 .cover-garland { width: 76%; inset-inline: 12%; }

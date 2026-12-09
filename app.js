@@ -94,9 +94,32 @@ function cancelPull(event) {
 roller.addEventListener('pointercancel', cancelPull);
 roller.addEventListener('lostpointercapture', cancelPull);
 
-function calendarUrl(title,start,end){const params=new URLSearchParams({action:'TEMPLATE',text:title,dates:`${start}/${end}`,details:'Celebrate with Aarav and Kavya in Dehradun, Uttarakhand. Venue address to be confirmed.',location:'Dehradun, Uttarakhand'});return `https://calendar.google.com/calendar/render?${params}`}
-qsa('.add-calendar').forEach(b=>b.addEventListener('click',()=>window.open(calendarUrl(b.dataset.title,b.dataset.start,b.dataset.end),'_blank','noopener')));
-qsa('.add-event').forEach(b=>b.addEventListener('click',()=>{const c=b.closest('.event-card');window.open(calendarUrl(`${c.dataset.event} · Aarav & Kavya`,c.dataset.start,c.dataset.end),'_blank','noopener')}));
+const weddingEvent = qs('#vivahEvent');
+const weddingStart = qs('#ceremonyTime').dateTime;
+weddingEvent.dataset.start = weddingStart;
+
+function calendarTimestamp(date) {
+  return date.toISOString().replace(/[-:]|\.\d{3}/g, '');
+}
+
+function openCalendar(eventCard) {
+  const start = new Date(eventCard.dataset.start);
+  // Google Calendar requires an end time for timed events.
+  const end = new Date(start.getTime() + 60 * 60 * 1000);
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `${eventCard.dataset.event} · Bhavesh & Vishwa`,
+    dates: `${calendarTimestamp(start)}/${calendarTimestamp(end)}`,
+    details: 'Wedding celebration for Bhavesh and Vishwa. Only the start time is confirmed.',
+    location: eventCard.dataset.location,
+  });
+  window.open(`https://calendar.google.com/calendar/render?${params}`, '_blank', 'noopener');
+}
+
+qs('.add-calendar').addEventListener('click', () => openCalendar(weddingEvent));
+qsa('.add-event').forEach(button => {
+  button.addEventListener('click', () => openCalendar(button.closest('.event-card')));
+});
 
 const carousel = qs('#eventCarousel');
 const viewport = qs('.carousel-viewport', carousel);
@@ -206,13 +229,12 @@ addEventListener('resize', scheduleMessage);
 motionPreference.addEventListener('change', scheduleMessage);
 fillMessage();
 
-const target=new Date('2027-01-22T20:00:00+05:30');function updateCountdown(){const diff=Math.max(0,target-Date.now());const days=Math.floor(diff/86400000);const hours=Math.floor(diff/3600000)%24;const mins=Math.floor(diff/60000)%60;const vals=[days,hours,mins].map(v=>String(v).padStart(2,'0'));qsa('#countdown strong').forEach((el,i)=>el.textContent=vals[i]);qs('#miniCountdown').textContent=`${days} days · ${hours} hrs · ${mins} min`};updateCountdown();setInterval(updateCountdown,30000);
+const target=new Date(weddingStart);function updateCountdown(){const diff=Math.max(0,target-Date.now());const days=Math.floor(diff/86400000);const hours=Math.floor(diff/3600000)%24;const mins=Math.floor(diff/60000)%60;const vals=[days,hours,mins].map(v=>String(v).padStart(2,'0'));qsa('#countdown strong').forEach((el,i)=>el.textContent=vals[i]);qs('#miniCountdown').textContent=`${days} days · ${hours} hrs · ${mins} min`};updateCountdown();setInterval(updateCountdown,30000);
 
 // Set the confirmed WhatsApp number with country code and digits only.
-const rsvpNumber = '';
+const rsvpNumber = '917383335024';
 const form = qs('#rsvpForm');
 const rsvpButton = qs('#rsvpButton');
-qs('#rsvpStatus').hidden = Boolean(rsvpNumber);
 
 function rsvpDetails() {
   return {
